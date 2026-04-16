@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Store {
+  id             String    @id @default(cuid())
+  name           String
+  slug           String    @unique
+  businessType   String    @default("general")
+  template       String    @default("basic")
+  isPublished    Boolean   @default(false)
+
+  logoUrl        String?
+  phone          String?
+  currency       String?
+  primaryColor   String?   @default("#111827")
+  secondaryColor String?   @default("#fb923c")
+  bannerTitle    String?
+  bannerText     String?
+  showBanner     Boolean   @default(true)
+  logoPosition   String    @default("left")
+  bannerImage    String?
+  bannerPosition String?   @default("top")
+
+  themeConfig    Json?
+  pageSections   Json?
+
+  createdAt      DateTime  @default(now())
+  products       Product[]
+  orders         Order[]
+}
+
+model Product {
+  id       String   @id @default(cuid())
+  name     String
+  price    Float
+  imageUrl String?
+  storeId  String
+  store    Store    @relation(fields: [storeId], references: [id])
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  storeId         String
+  store           Store    @relation(fields: [storeId], references: [id])
+
+  customerName    String
+  customerPhone   String
+  customerAddress String?
+  note            String?
+
+  total           Float
+  status          String   @default("pending")
+
+  createdAt       DateTime @default(now())
+
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id])
+
+  productId String
+  name      String
+  price     Float
+  qty       Int
+}
+
+model PlatformSettings {
+  id        String   @id @default(cuid())
+  name      String
+  logoUrl   String?
+  email     String?
+  phone     String?
+  currency  String   @default("USD")
+  language  String   @default("English")
+  createdAt DateTime @default(now())
+}
